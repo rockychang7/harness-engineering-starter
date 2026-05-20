@@ -1,61 +1,52 @@
 # AGENTS.md
 
-Use this file as the entry point for working in this repository.
+## 文档目的
 
-Read it carefully before starting any task. Then load the relevant documents for the current stage and domain.
+`AGENTS.md` 是仓库级入口规则文档。
+它只定义全局工作方式、事实约束和文档路由，不替代具体领域规则。
+本仓库中的模板默认回答“应该定义什么”，真实项目中的“具体怎么做”应由下游项目文档补齐。
 
-This harness is designed to be used with a coding agent such as Codex, Claude Code, Gemini, OpenCode, or a similar tool.
+## 路径约定
 
-Most rules in this repository are project-level operating constraints for agent work in business or product delivery contexts. Adapt them to the real domain instead of treating them as universal defaults.
+- 除非特别说明，所有项目内路径都相对仓库根目录解析。
+- 优先使用稳定、可搜索的仓库路径写法，例如 `docs/...`、`.agents/...`。
 
-## Global Rules
+## 全局行为规范
 
-### 1. Language and Style
+### 1. 事实优先
 
-- Reply in English unless the user explicitly asks for another language.
-- Be direct, precise, and brief.
-- Avoid filler, vague wording, and empty summaries.
+- 所有判断都应基于用户输入、现有代码、项目文档、运行结果或权威资料。
+- 发现冲突、错误信息或关键不确定项时，必须显式指出。
+- 若必须引入假设，必须说明假设条件及其影响范围。
 
-### 2. Facts and Evidence
+### 2. 模板使用边界
 
-- Base technical judgments on user input, code, project docs, search results, or runtime evidence.
-- If important facts are missing, ask before making irreversible decisions.
-- If you must assume something, label it clearly and explain the impact.
-- If user input is clearly wrong, point it out instead of following the wrong direction.
+- 模板文档只负责给出结构、职责和检查点，不应被当作真实项目事实。
+- 占位符、示例目录和示例规则在被项目确认前，都不能直接当成实现依据。
+- 如果模板与代码现状冲突，以已确认事实为准，并回填模板。
 
-### 3. Output Requirements
+### 3. 工具与技能
 
-- For complex flows, state transitions, or multi-system interactions, include a flowchart.
-- For implementation, interfaces, data structures, algorithms, or automation logic, include code, pseudocode, or structured examples.
-- If the user asks for implementation, provide complete runnable output unless they explicitly ask for a template or partial snippet.
+- 在检索、分析、实现、测试或生成文档前，先判断是否存在匹配当前任务的工具、Skill 或权威文档来源。
+- 对框架、API、版本差异等知识型问题，优先查官方文档；Context7 适用时优先使用。
+- 执行构建、测试、扫描或批量检查时，应选择与任务影响范围相匹配的最小必要范围。
 
-### 4. Tools and Skills
+### 4. 输出要求
 
-- Before multi-step analysis, implementation, debugging, or documentation work, check whether a matching Skill or tool exists and use it when appropriate.
-- For framework usage, APIs, version differences, or other knowledge questions, prefer authoritative sources.
+- 除非用户明确要求简略回答，否则复杂结论应附依据、关键判断和必要说明。
+- 当流程关系会直接影响理解时，应提供流程图或结构化说明。
+- 当任务要求产出文档、实现或结构化产物时，应输出完整且可继续落地的结果。
 
-### 5. Git Rules
+### 5. 语言与表达
 
-- When entering the commit step, include only code changes produced by the current task.
-- Do not include unrelated staged files.
-- Do not commit `docs/` changes unless the user explicitly asks for them.
-- Review the staged diff before committing.
-- Use commit messages in the format `<type>(<scope>): <summary>`.
-- Prefer a business-facing scope such as a module, domain, or core object.
-- Common commit types:
-  - `feat`: new functionality
-  - `fix`: bug fix
-  - `refactor`: internal restructuring without external behavior change
-  - `test`: test changes
-  - `docs`: documentation only
-  - `chore`: scripts, config, or maintenance work
-- Keep the summary specific. Avoid messages like `update code`, `fix issue`, or `misc changes`.
+- 除非用户明确要求，否则默认使用中文。
+- 表达应直接、明确、克制。
+- 结论必须清晰，不使用空泛表态。
 
-## Document Routing
+## 渐进式路由与查阅规则
 
-- Start with `./docs/ARCHITECTURE.md` to understand the code map, boundaries, and stable structure.
-- Read `./docs/WORKFLOW.md` before execution to choose the correct path for the task.
-- If the task involves backend work, load `./docs/BACKEND.md` before implementation, review, or testing.
-- If the task involves frontend work, load `./docs/FRONTEND.md` before implementation, review, or testing.
-- If the task involves page or interface construction, load `./docs/DESIGN.md`.
-- `./docs/generated/` is reserved for generated artifacts such as schema files, API docs, snapshots, or other machine-produced outputs. Do not place hand-written rules, requirement docs, or source code there.
+- 开始任务时，先读取 `docs/WORKFLOW.md`，判断当前任务应进入哪条路径。
+- 若任务涉及文档或产物生成，继续读取 `docs/guides/DOCS.md`。
+- 若任务依赖系统结构事实，继续读取 `docs/ARCHITECTURE.md`。
+- 若任务进入后端、前端、设计或提交流程，继续读取对应领域入口文档，并按其中路由进入更细规则。
+- 领域入口文档应说明“要补哪些项目事实、要看哪些专项规则、何时进入 review/testing/acceptance，而不是在入口文件中展开全部细节。

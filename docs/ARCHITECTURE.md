@@ -1,130 +1,71 @@
 # ARCHITECTURE.md
 
-## 1. Purpose
+> [CUSTOMIZE]
+> 本文件是架构事实模板。复制到真实项目后，应使用已确认的系统结构事实替换占位说明。
 
-Use this file to describe a project's stable architecture.
+## 1. 文档目的
 
-It should explain the real system shape: major modules, layer responsibilities, dependency direction, and data flow. It should not focus on workflow steps, repository process rules, or feature-specific implementation details.
+`ARCHITECTURE.md` 用于帮助 Agent 和人类快速建立项目的结构认知。
+它只记录长期稳定的架构事实，不记录某次需求的实现步骤或临时方案。
 
-## 2. What This File Should Answer
+## 2. 本文件应该回答的问题
 
-A good `ARCHITECTURE.md` should help an engineer or agent answer these questions quickly:
+- 系统由哪些主要部分组成
+- 每个部分负责什么
+- 模块之间允许怎样依赖
+- 数据、状态或消息如何流动
+- 哪些边界必须长期保持稳定
+- 哪些内容仍未确认
 
-- What are the main parts of the system?
-- What does each part own?
-- How do those parts depend on each other?
-- How does data move through the system?
-- What boundaries must remain stable?
+## 3. 建议内容块
 
-## 3. What To Include
+### 3.1 项目概览
 
-For a real project, this file should usually describe:
+至少说明：
 
-- the overall system shape
-- major frontend and backend modules
-- shared modules or platform modules
-- layer responsibilities
-- dependency rules
-- primary user flow and system flow
-- stable architectural constraints
+- 项目定位
+- 系统类型
+- 主要运行边界
+- 关键外部系统或基础设施
 
-Do not turn this file into a task plan, onboarding guide, coding-style handbook, or API reference.
+### 3.2 模块地图
 
-## 4. Recommended Sections
+至少列出主要目录、模块、子系统或应用，并说明各自职责。
 
-For most projects, `ARCHITECTURE.md` should include:
+### 3.3 边界与职责
 
-- Project overview
-- Module map
-- Frontend structure
-- Backend structure
-- Shared or infrastructure modules
-- Dependency rules
-- Data flow
-- Boundary rules
-- Architecture diagrams when the system is non-trivial
+说明不同层次或模块分别负责什么、不负责什么，以及哪些职责不能混用。
 
-## 5. Frontend Structure Guidance
+### 3.4 依赖方向
 
-If the project has a frontend, the architecture document should explain things such as:
+说明允许依赖和禁止依赖的方向，避免在实现阶段靠猜测判断。
 
-- applications, sites, or clients
-- routes, pages, or screens
-- shared UI and design system layers
-- state ownership and data-fetching boundaries
-- API client or integration boundaries
+### 3.5 数据或状态流
 
-Typical responsibilities may look like this:
+说明默认的数据、事件、状态或请求流转路径。
+如果存在多条主链路，应分别说明。
 
-- UI layer: presentation, layout, and interaction rendering
-- Application layer: page composition, client-side flow control, and local state coordination
-- Data access layer: API calls, query management, caching, and client-side adapters
+### 3.6 外部依赖
 
-The exact names depend on the project. The document should describe the real structure, not force a framework-specific pattern.
+说明数据库、消息系统、第三方服务、设计系统或共享平台等外部依赖与本项目的关系。
 
-## 6. Backend Structure Guidance
+### 3.7 稳定约束与未确认项
 
-If the project has a backend, the architecture document should explain things such as:
+区分“已确认的长期事实”和“尚未确认的部分”，不要把设想写成既定事实。
 
-- public APIs or service entry points
-- business or domain logic layers
-- data access boundaries
-- background jobs, async workers, and integration points
-- persistence and external dependency boundaries
+## 4. 推荐表达方式
 
-Typical responsibilities may look like this:
+可根据项目复杂度选择以下表达方式：
 
-- API layer: request handling, input validation, and response shaping
-- Application or domain layer: business orchestration and state transitions
-- Data layer: persistence access, queries, and storage abstractions
-- Integration layer: external services, queues, callbacks, or scheduled work
+- 文字说明
+- 模块清单
+- 依赖关系图
+- 数据流或请求流流程图
+- 目录级 code map
 
-Again, the document should describe the real project structure rather than a language-specific template.
+## 5. 编写原则
 
-## 7. Dependency Guidance
-
-The architecture document should also state which directions are allowed, for example:
-
-- UI depends on application logic, not on persistence details
-- API entry points depend on business logic, not directly on low-level storage details
-- shared modules should not depend on feature modules
-- generated artifacts should not be treated as the source of truth for architecture rules
-
-The exact rules should reflect the project, but the dependency direction should be explicit.
-
-## 8. Data Flow Guidance
-
-The file should explain the main system flows in concrete terms.
-
-Typical flows may include:
-
-- user interaction -> frontend state update -> API request -> backend logic -> persistence -> response -> UI update
-- external event -> backend processing -> state update -> async side effects
-- scheduled job -> domain logic -> storage update -> notification or downstream integration
-
-Example patterns:
-
-- `UI -> API Client -> Backend API -> Business Logic -> Data Layer`
-- `UI -> Application State -> API Client -> Backend API`
-- `External Event -> Worker / Job -> Business Logic -> Data Layer`
-
-These are examples only. The real file should document the actual flows that matter in the project.
-
-## 9. Flow Diagram Example
-
-```mermaid
-flowchart TD
-    A[User Interaction] --> B[Frontend UI]
-    B --> C[Frontend Application Layer]
-    C --> D[API Client]
-    D --> E[Backend API Layer]
-    E --> F[Business Logic]
-    F --> G[Data Layer]
-    F --> H[External Integration]
-    G --> I[(Database or Storage)]
-    H --> J[Third-Party Systems]
-```
-
-## 10. Final Rule
-
-If someone reads `ARCHITECTURE.md`, they should leave with a clear mental model of the project's real modules, responsibilities, dependency direction, and data movement. If the file only describes repository documents or internal process files, it is too shallow.
+- 只写已确认事实。
+- 不把需求方案、临时取舍或未来规划写成架构事实。
+- 文档与代码结构冲突时，以已确认代码现状为准，并尽快回填。
+- 当系统结构发生稳定变化时，优先更新本文件。

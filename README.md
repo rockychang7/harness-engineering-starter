@@ -1,220 +1,98 @@
 # Harness Engineering Starter
 
-An open starter repository for building **agent-facing engineering harnesses**.
+一个用于构建“仓库内 Agent 协作规则”的通用模板仓库。
 
-Use this project as a reference for structuring repository-native rules, workflow documents, design docs, domain entry docs, generated artifacts, and local Skills in a way that both humans and coding agents can follow.
+## 仓库定位
 
-This starter is meant to work **with coding agents**, not instead of them. You can adapt it for Codex, Claude Code, Gemini, OpenCode, or similar coding-agent workflows.
+这个仓库提供的是一套文档骨架和路由方式，用来帮助团队在真实项目中约束 Agent 的工作边界、执行路径和交付留痕。
 
-## What This Project Is
+它默认回答的是：
 
-This repository is a documentation-first starter for teams that want a clear, inspectable harness around agent-assisted engineering work.
+- 入口规则应该定义什么
+- 工作流应该覆盖哪些阶段
+- 架构文档应该记录哪些事实
+- 领域入口文档应该如何继续路由
+- 任务文档和生成产物应该如何分层管理
 
-It is especially useful for **business and product projects** where agents need explicit execution rules, delivery flow, documentation boundaries, and domain-specific constraints.
+它不直接回答某个具体项目“已经采用了什么技术栈”或“应该如何编码”。
+这些内容应由真实项目在复制模板后补齐。
 
-It should be treated as an operating harness around a coding agent inside a real repository. Most constraints in this starter are not universal software laws. They are project-facing rules that shape how an agent should work inside business or product delivery contexts.
+## 模板原则
 
-It helps you define:
+- 模板文件只描述“应该定义什么”，不直接替代真实项目规则。
+- 占位说明、示例目录和示例命名在被项目确认前，都不能当成事实使用。
+- 项目事实、领域规则、生成产物应分开维护。
+- 只保留与你的项目匹配的模板文件；不适用的目录和文档应删除或替换。
 
-- a stable `AGENTS.md` entry point
-- execution paths and quality gates
-- requirement, plan, and task document flow
-- architecture documentation expectations
-- backend and frontend rule entry points
-- generated artifact conventions
-- repository-local Skills for specialized workflows
-
-## What This Project Is Not
-
-- Not an application framework
-- Not a language-specific architecture template
-- Not a code generator by itself
-- Not a replacement for your actual system architecture
-- Not a universal rulebook for every repository or every agent
-
-This starter gives you the **governance and documentation skeleton** around implementation work.
-
-It is not opinionated about one specific coding agent. The point is to give any capable coding agent a stable operating frame inside a real software project.
-
-## Core Concepts
-
-### 1. `AGENTS.md` is the entry point
-
-Use `AGENTS.md` to define global rules, communication style, routing rules, and Git constraints.
-
-### 2. `WORKFLOW.md` controls execution
-
-Use `docs/WORKFLOW.md` to decide whether a task should:
-
-- go straight into implementation
-- go through `SPEC -> PLAN -> TASK`
-- split into one or multiple task documents
-- pass lightweight or full quality gates
-
-### 3. `SPEC`, `PLAN`, and `TASK` are separate artifacts
-
-- `SPEC.md`: requirement understanding
-- `PLAN.md`: technical design and implementation plan
-- `TASK.md`: executable task breakdown and progress tracking
-
-### 4. `ARCHITECTURE.md` explains the actual system shape
-
-Use `docs/ARCHITECTURE.md` to document real modules, boundaries, dependency direction, and data flow for your project.
-
-### 5. Domain entry docs route to specialized rules
-
-- `docs/BACKEND.md`
-- `docs/FRONTEND.md`
-- `docs/DESIGN.md`
-
-These files should stay short and route work into more detailed rule documents.
-
-### 6. Generated artifacts stay separate
-
-Generated outputs should go under `docs/generated/<work_id>/`, for example:
-
-- `docs/generated/<work_id>/sql/`
-- `docs/generated/<work_id>/api/`
-
-Do not mix generated artifacts with hand-written rules or source code.
-
-## Repository Structure
-
-```text
-.
-├── .agents/
-│   └── skills/
-├── AGENTS.md
-└── docs/
-    ├── ARCHITECTURE.md
-    ├── WORKFLOW.md
-    ├── SPEC.md
-    ├── PLAN.md
-    ├── TASK.md
-    ├── DESIGN.md
-    ├── BACKEND.md
-    ├── FRONTEND.md
-    ├── spec-docs/
-    ├── plan-docs/
-    ├── task-docs/
-    │   ├── active/
-    │   └── completed/
-    ├── generated/
-    ├── backend-rules/
-    └── frontend-rules/
-```
-
-## How To Use This Starter
-
-### Step 1. Fork or copy the repository
-
-Create a new repository from this starter and keep only the documents that match your engineering workflow.
-
-This starter is designed to be **modified aggressively** for your own team, product, and agent stack. Treat it as a starting point, not as a fixed standard.
-
-### Step 2. Replace the placeholders with your real structure
-
-Start by customizing:
-
-- `AGENTS.md`
-- `docs/ARCHITECTURE.md`
-- `docs/WORKFLOW.md`
-- `docs/BACKEND.md`
-- `docs/FRONTEND.md`
-- `docs/DESIGN.md`
-
-The most important change is usually `ARCHITECTURE.md`: describe your real modules, boundaries, and data flow instead of leaving generic guidance in place.
-
-### Step 3. Add domain-specific rule documents
-
-Put specialized rules under:
-
-- `docs/backend-rules/`
-- `docs/frontend-rules/`
-
-Examples:
-
-- backend stack constraints
-- SQL or persistence rules
-- logging and exception rules
-- review rules
-- testing rules
-- frontend component rules
-- accessibility rules
-- API documentation rules
-
-### Step 4. Add local Skills when repetition appears
-
-Use `.agents/skills/` for specialized, repeatable workflows such as:
-
-- schema generation
-- API documentation generation
-- test acceptance workflows
-- domain-specific review workflows
-
-Keep global process rules in `AGENTS.md` and `docs/WORKFLOW.md`. Use Skills for repeated specialized execution patterns.
-
-### Step 5. Run your first feature through the flow
-
-For a substantial task, follow this sequence:
-
-1. Write or generate `spec.md`
-2. Write or generate `plan.md`
-3. Generate one or more task documents
-4. Implement task by task
-5. Pass the required quality gate
-6. Commit task-by-task
-7. Archive the finished task docs
-
-## Recommended Feature Flow
-
-```mermaid
-flowchart TD
-    A[Receive task] --> B[Read AGENTS.md]
-    B --> C[Read WORKFLOW.md]
-    C --> D{Small change?}
-    D -->|Yes| E[Implement directly]
-    D -->|No| F[Write spec.md]
-    F --> G[Write plan.md]
-    G --> H[Generate task docs]
-    H --> I[Implement task by task]
-    I --> J[Review and testing]
-    J --> K[Commit current task]
-    K --> L[Deliver and archive]
-```
-
-## Generated Artifacts
-
-Use `docs/generated/<work_id>/` for machine-produced outputs only.
-
-Typical examples:
-
-- schema files
-- API docs
-- snapshots
-- generated reference data
-
-Recommended structure:
-
-- `docs/generated/<work_id>/sql/`
-- `docs/generated/<work_id>/api/`
-
-## Local Skills
-
-This starter includes a local Skills directory at `.agents/skills/`.
-
-You can use it to keep repository-local, specialized automation guidance close to the project.
-
-## What To Customize First
-
-If you only have time to customize a few files, do these first:
+## 推荐定制顺序
 
 1. `AGENTS.md`
-2. `docs/ARCHITECTURE.md`
-3. `docs/WORKFLOW.md`
-4. `docs/BACKEND.md` and `docs/FRONTEND.md`
+2. `docs/WORKFLOW.md`
+3. `docs/ARCHITECTURE.md`
+4. `docs/guides/`
+5. `docs/project/`
+6. `docs/rules/` 或项目等价目录
 
-Those files define the entry rules, actual structure, execution flow, and domain routing.
+## 建议目录角色
+
+```text
+AGENTS.md                 仓库级入口规则
+docs/WORKFLOW.md          执行路径选择
+docs/ARCHITECTURE.md      系统结构事实
+docs/guides/              通用流程与文档模板
+docs/project/             当前项目事实与硬约束
+docs/rules/               领域或专题规则
+docs/tasks/               任务文档
+docs/generated/           生成产物
+docs/templates/           可复用模板
+docs/references/          参考资料
+```
+
+目录名称不是硬性标准。
+只要职责边界稳定、引用一致、便于检索，就可以按项目需要调整。
+
+## 如何使用这个仓库
+
+### 1. 先替换入口文档
+
+优先把以下文件改成你的真实项目入口：
+
+- `AGENTS.md`
+- `docs/WORKFLOW.md`
+- `docs/ARCHITECTURE.md`
+
+### 2. 再补项目事实
+
+根据项目实际情况补齐：
+
+- 技术栈与兼容边界
+- 项目级硬规则
+- 业务背景与核心术语
+- API、数据访问、异常、测试等事实文档
+
+### 3. 最后补领域规则
+
+当某个领域已经有稳定约束时，再把具体细则下沉到：
+
+- `docs/guides/` 下的流程型文档
+- `docs/rules/` 下的领域型文档
+- `.agents/skills/` 下的可复用自动化流程
+
+## 适用方式
+
+这个仓库更适合作为起点，而不是终点。
+
+你应当把它当成：
+
+- 一个模板骨架
+- 一个可裁剪的路由系统
+- 一个帮助 Agent 和人类共享上下文的规则入口
+
+而不是：
+
+- 一个固定不变的标准答案
+- 一个直接可用于所有项目的通用规范
+- 一个替代真实项目事实的占位仓库
 
 ## License
 

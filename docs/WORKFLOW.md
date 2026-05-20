@@ -1,125 +1,126 @@
 # WORKFLOW.md
 
-## 1. Purpose
+## 1. 文档目的
 
-Use this file to choose the execution path for a task before doing any real work.
+`WORKFLOW.md` 用于定义任务在仓库中的执行路径。
+它只回答“当前任务应该进入哪些阶段、何时切换、何时回退”，不规定阶段内部的具体做法。
+阶段内细则应由需求、方案、任务、领域规则和测试/验收规则分别定义。
 
-## 2. Priority
+## 2. 使用原则
 
-- Explicit user instructions take priority.
-- If the user explicitly asks for direct implementation, specific documents, or a specific order, follow that request.
-- Do not violate factual accuracy, safety boundaries, or repository hard rules.
+- 在开始执行前，先判断当前任务属于哪种路径。
+- 路径判断必须同时结合用户要求、任务复杂度、影响范围、已确认事实和风险。
+- 路径可以裁剪，但裁剪理由必须明确。
+- 若执行过程中发现边界扩大、事实变化或风险升级，必须及时切换到更合适的路径。
+- 工作流只定义顺序和进入条件，不替代具体领域规则。
 
-## 3. Entry Rule
+## 3. 向用户同步什么
 
-- Every task must start with a workflow decision.
-- Do not jump directly into analysis, implementation, review, or delivery before choosing a path.
-- After choosing a path, tell the user which path you selected, why, and what comes next.
+每次完成关键流程判断后，都应向用户同步至少以下内容：
 
-## 4. Main Paths
+- 当前任务类型
+- 选定路径
+- 当前依据
+- 下一步动作
+- 如有必要，补充风险、待确认项和被裁剪的阶段
+
+## 4. 全局流程
 
 ```mermaid
 flowchart TD
-    A[Receive task] --> B{User explicitly defines execution style}
-    B -->|Yes| C[Follow user-defined path]
-    B -->|No| D{Small local change?}
-    D -->|Yes| E[Direct execution path]
-    D -->|No| F[Documented path]
-    F --> G[SPEC]
-    G --> H[PLAN]
-    H --> I{Single task or multiple tasks?}
-    I -->|Single| J[Generate task.md]
-    I -->|Multiple| K[Generate tasks.md and task-xx files]
-    J --> C
-    K --> C
-    E --> C
-    C --> L{Code change involved?}
-    L -->|No| M[Deliver]
-    L -->|Yes| N{Low risk?}
-    N -->|Yes| O[Lightweight quality gate]
-    N -->|No| P[Full review and testing gate]
-    O --> Q{Passed?}
-    P --> Q
-    Q -->|No| C
-    Q -->|Yes| R{Task doc exists?}
-    R -->|No| M
-    R -->|Yes| S[Commit current task code]
-    S --> M
+    A[收到任务] --> B{是否存在用户硬性要求}
+    B -->|是| C[按用户要求确定范围和入口]
+    B -->|否| D{是否依赖项目技术事实}
+    D -->|否| E[内容交付路径]
+    D -->|是| F{范围和影响是否足够清晰且局部}
+    F -->|是| G[直接执行路径]
+    F -->|否| H{是否只需要补部分文档}
+    H -->|是| I[文档辅助路径]
+    H -->|否| J[完整文档路径]
+    C --> K[执行当前任务]
+    E --> K
+    G --> K
+    I --> K
+    J --> K
+    K --> L{是否涉及代码或可执行产物变更}
+    L -->|否| M[交付]
+    L -->|是| N[Review]
+    N --> O{Review 是否通过}
+    O -->|否| K
+    O -->|是| P[Testing]
+    P --> Q{Testing 是否通过}
+    Q -->|否| K
+    Q -->|是| R[Acceptance]
+    R --> S{Acceptance 是否通过}
+    S -->|否| K
+    S -->|是| T[交付]
+    M --> U[结束]
+    T --> U
 ```
 
-## 5. Direct Execution Path
+## 5. 路径类型
 
-- Use this path for small, local, low-risk changes.
-- Typical cases:
-  - small bug fixes
-  - naming fixes
-  - small SQL corrections
-  - isolated config or copy changes
-- If the scope grows during execution, stop and switch to the documented path.
+### 5.1 内容交付路径
 
-## 6. Documented Path
+适用于不依赖项目代码、接口、运行结果或系统结构事实的内容类任务。
+这类任务通常直接进入分析、整理、改写或产出阶段，不必强行进入实现流程。
 
-- Use this path for new features, large changes, cross-module work, major refactors, structural changes, or unclear impact.
-- Default order:
-  1. Generate `spec.md`
-  2. Generate `plan.md`
-  3. Decide whether to create one task doc or multiple task docs
-  4. Generate task docs
-  5. Implement
-  6. Run quality gates
-  7. Deliver
-  8. Archive
+### 5.2 直接执行路径
 
-## 7. Task Splitting Rules
+适用于目标明确、范围局部、影响边界清晰的技术任务。
+这类任务可以直接进入实现或修正，但仍需说明本次判断依据、预计影响范围和必要验证方式。
 
-- A plan may map to one task doc or multiple task docs.
-- Split into multiple task docs when the plan includes:
-  - multiple independent sub-goals
-  - multiple modules or bounded areas
-  - phased rollout or phased validation
-  - complex dependencies
-  - too much execution detail for one task file
-- Single-task path:
-  - `./task-docs/active/<work_id>/task.md`
-- Multi-task path:
-  - `./task-docs/active/<work_id>/tasks.md`
-  - `./task-docs/active/<work_id>/task-01-<topic>.md`
-  - `./task-docs/active/<work_id>/task-02-<topic>.md`
+### 5.3 文档辅助路径
 
-## 8. Quality Gates
+适用于不能直接执行，但只需要补充部分上下文就能继续推进的任务。
+可按需要补充需求确认、技术方案、任务拆解中的一个或多个阶段，不要求机械走完整链路。
 
-- Every code-changing task must pass a quality gate before delivery.
-- Low-risk changes require at least:
-  - lightweight self-review
-  - minimal targeted validation
-- Higher-risk changes require:
-  - review
-  - testing / acceptance
-- If the gate fails, go back to implementation and repeat the gate.
+### 5.4 完整文档路径
 
-## 9. Commit Step
+适用于新需求、大范围改动、跨模块协作、核心流程调整、影响面不明确或高风险任务。
+这类任务通常应先补齐需求、方案、任务拆解，再进入实现和交付。
 
-- Each completed task must be committed before the next task starts.
-- If a plan is split into multiple task docs, each task should be committed separately.
-- Commit only the code for the current task.
-- Follow the repository Git rules from `AGENTS.md`.
+## 6. 路径判断要看什么
 
-## 10. Artifact Output Rules
+### 6.1 用户硬性要求
 
-- Reuse one `work_id` across `spec`, `plan`, `task`, and generated outputs.
-- Generated artifacts are allowed only when the task explicitly requires them.
-- Use:
-  - `./generated/<work_id>/sql/` for schema, DDL, and SQL reference outputs
-  - `./generated/<work_id>/api/` for API docs, API change docs, and API snapshots
+先确认用户是否已经明确限定了以下内容：
 
-## 11. Archive Rules
+- 执行方式
+- 交付形式
+- 修改范围
+- 必须执行或必须跳过的阶段
+- 不允许触碰的目录、流程或操作
 
-- Archive task docs by moving the whole `./task-docs/active/<work_id>/` directory into `./task-docs/completed/<work_id>/`.
+### 6.2 复杂度与风险
 
-## 12. Final Rules
+至少评估以下问题：
 
-- Always choose a path first.
-- Do not run a silent workflow.
-- Use the documented path for significant work.
-- Use the direct path only for truly local, low-risk work.
-- Commit task-by-task, not in bulk.
+- 目标是否明确
+- 影响范围是否清晰
+- 是否涉及新需求或新边界
+- 是否会影响接口、数据结构、持久化、权限、安全或核心流程
+- 是否需要多阶段推进、留痕或多人协作
+
+## 7. 文档阶段的职责边界
+
+若当前路径需要文档阶段，应明确：
+
+- 需求文档回答“为什么做、做什么、范围是什么”
+- 方案文档回答“准备怎么设计、影响什么、如何验证”
+- 任务文档回答“如何拆分执行、如何追踪状态、如何汇报进度”
+
+具体文件命名、目录组织和内容结构由 `docs/guides/DOCS.md` 及对应专项文档定义。
+
+## 8. Review、Testing、Acceptance 入口
+
+- 只要任务产生代码或可执行产物变更，就应在交付前经过质量关口。
+- Review 负责识别静态问题、规则符合性和明显风险。
+- Testing 负责验证行为、边界和回归。
+- Acceptance 负责判断当前结果是否满足交付条件。
+- 任一关口未通过，都应回到当前任务继续处理，再重新进入后续阶段。
+
+## 9. 提交与归档
+
+- 是否提交代码、何时提交、如何控制提交范围，交由 `docs/guides/GIT.md` 定义。
+- 若当前流程包含任务文档或生成产物，还应定义它们的归档、状态回填和关闭方式。
